@@ -6,8 +6,35 @@ const exploreBtn = document.querySelector(".explore-btn");
 const categorySection = document.getElementById("cat");
 const cartPopup = document.querySelector(".cart-popup");
 
-exploreBtn.addEventListener("click", (e) => {
+let popupTimer;
+
+exploreBtn.addEventListener("click", () => {
   categorySection.scrollIntoView({ behavior: "smooth" });
+});
+
+itemContainer.addEventListener("click", async (e) => {
+  const target = e.target.closest(".item");
+  const cartBtn = e.target.closest(".add-to-cart-btn");
+
+  if (cartBtn) {
+    const itemId = cartBtn.dataset.id;
+
+    const response = await fetch(`/api/add-to-cart/${itemId}`, {
+      method: "POST",
+    });
+    const result = await response.json();
+
+    if (result.success) {
+      cartPopup.style.display = "flex";
+      clearTimeout(popupTimer);
+      popupTimer = setTimeout(() => {
+        cartPopup.style.display = "none";
+      }, 600);
+    }
+  } else if (target) {
+    const id = target.dataset.id;
+    window.location.href = `/product?id=${id}`;
+  }
 });
 
 function displayItems(result) {
@@ -26,30 +53,6 @@ function displayItems(result) {
       .join("");
 
     itemContainer.innerHTML = itemContent;
-
-    itemContainer.addEventListener("click", async (e) => {
-      const target = e.target.closest(".item");
-      const cartBtn = e.target.matches(".add-to-cart-btn");
-
-      if (target && !cartBtn) {
-        const id = target.dataset.id;
-        window.location.href = `/product?id=${id}`;
-      } else if (cartBtn) {
-        const itemId = e.target.dataset.id;
-
-        const response = await fetch(`/api/add-to-cart/${itemId}`, {
-          method: "POST",
-        });
-        const result = await response.json();
-
-        if (result.success) {
-          cartPopup.style.display = "flex";
-          setTimeout(() => {
-            cartPopup.style.display = "none";
-          }, 600);
-        }
-      }
-    });
   }
 }
 
@@ -74,7 +77,7 @@ category.addEventListener("click", async (e) => {
     const cat = e.target.dataset.cat;
     catText.textContent = cat;
 
-    const response = await fetch(`/api/list-by-category/${cat}`, {
+    const response = await fetch(`/api/list-by-category/${encodeURIComponent(cat)}`, {
       method: "GET",
     });
     const result = await response.json();
@@ -91,19 +94,20 @@ searchBox.addEventListener("input", async (e) => {
     element.classList.remove("active");
   });
 
-  if (value == "") fetchAllItems();
+  if (value == "") {
+    fetchAllItems();
+    return;
+  }
 
-  if (value) {
-    catText.textContent = "Search results...";
+  catText.textContent = "Search results...";
 
-    const response = await fetch(`/api/search-item/${value}`, {
-      method: "GET",
-    });
-    const result = await response.json();
+  const response = await fetch(`/api/search-item/${encodeURIComponent(value)}`, {
+    method: "GET",
+  });
+  const result = await response.json();
 
-    if (result.success) {
-      displayItems(result.data);
-    }
+  if (result.success) {
+    displayItems(result.data);
   }
 });
 

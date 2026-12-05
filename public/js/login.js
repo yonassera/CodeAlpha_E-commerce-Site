@@ -1,5 +1,21 @@
 const loginForm = document.querySelector(".login-form");
 const msgText = document.querySelector(".msg");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const demoUserBtn = document.querySelector(".demo-user-btn");
+const demoAdminBtn = document.querySelector(".demo-admin-btn");
+
+demoUserBtn.addEventListener("click", () => {
+  emailInput.value = "user@gmail.com";
+  passwordInput.value = "123456";
+  msgText.textContent = "";
+});
+
+demoAdminBtn.addEventListener("click", () => {
+  emailInput.value = "admin@gmail.com";
+  passwordInput.value = "123456";
+  msgText.textContent = "";
+});
 
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();

@@ -92,6 +92,7 @@ function displayItems(result) {
         description.value = data.description;
         price.value = data.price;
         stock.value = data.stock;
+        image.required = false;
       }
     });
   });
@@ -105,19 +106,19 @@ function displayItems(result) {
       modal.appendChild(delItemPopup);
     });
   });
-
-  approveDelete.addEventListener("click", async (e) => {
-    const response = await fetch(`/api/delete-item/${itemId}`, {
-      method: "post",
-    });
-    const result = await response.json();
-    if (result.success) {
-      modal.style.display = "none";
-      fetchProducts();
-      fetchStat();
-    } 
-  });
 }
+
+approveDelete.addEventListener("click", async () => {
+  const response = await fetch(`/api/delete-item/${itemId}`, {
+    method: "post",
+  });
+  const result = await response.json();
+  if (result.success) {
+    modal.style.display = "none";
+    fetchProducts();
+    fetchStat();
+  }
+});
 
 async function fetchProducts() {
   const response = await fetch("/api/list-all-items", {
@@ -160,6 +161,7 @@ addBtn.addEventListener("click", (e) => {
   modal.style.display = "flex";
   modal.replaceChildren();
   itemFormTitle.textContent = "Add Product";
+  image.required = true;
   modal.appendChild(itemFormPopup);
 });
 

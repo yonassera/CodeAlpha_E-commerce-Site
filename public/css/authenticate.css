@@ -37,3 +37,20 @@ input {
     border-radius: 5px;
     font-size: 1.3rem;
 }
+
+.demo-fill-group {
+    display: flex;
+    gap: 10px;
+}
+
+.demo-btn {
+    flex: 1;
+    background-color: #1e3a8a;
+    color: white;
+    font-size: 0.95rem;
+    padding: 10px;
+}
+
+.demo-admin-btn {
+    background-color: #0f766e;
+}

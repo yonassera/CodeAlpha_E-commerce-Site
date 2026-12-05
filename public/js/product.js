@@ -1,18 +1,20 @@
 const container = document.querySelector(".main");
 const cartPopup = document.querySelector(".cart-popup");
 
+let popupTimer;
+
 async function fetchProductDetail() {
   const id = new URLSearchParams(window.location.search).get("id");
   const response = await fetch(`/api/product/${id}`);
   const result = await response.json();
-  if (result.success) {
+  if (result.success && result.data.length > 0) {
     const detail = result.data[0];
 
     const itemContent = `
         <div class="product-img">
           <img
           src='${detail.img}'
-          alt='${detail.img}'
+          alt='${detail.title}'
           width="400px"
           style="border-radius: 20px; border: 2px solid rgb(2, 2, 65);"
           />
@@ -31,7 +33,7 @@ async function fetchProductDetail() {
     const cartBtn = document.querySelector(".add-to-cart-btn");
 
     cartBtn.addEventListener("click", async (e) => {
-      const itemId = e.target.dataset.id;
+      const itemId = e.currentTarget.dataset.id;
       const response = await fetch(`/api/add-to-cart/${itemId}`, {
         method: "POST",
       });
@@ -39,7 +41,8 @@ async function fetchProductDetail() {
 
       if (result.success) {
         cartPopup.style.display = "flex";
-        setTimeout(() => {
+        clearTimeout(popupTimer);
+        popupTimer = setTimeout(() => {
           cartPopup.style.display = "none";
         }, 600);
       }
