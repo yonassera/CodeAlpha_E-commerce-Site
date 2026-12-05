@@ -189,7 +189,7 @@ if (itemForm) {
         }, 1000);
       } else {
         msg.style.color = "red";
-        msg.textContent = "Something went wrong!";
+        msg.textContent = result.message || "Something went wrong!";
       }
     } else {
       const response = await fetch(`/api/edit-item/${itemId}`, {
@@ -210,7 +210,7 @@ if (itemForm) {
         }, 1000);
       } else {
         msg.style.color = "red";
-        msg.textContent = "Something went wrong!";
+        msg.textContent = result.message || "Something went wrong!";
       }
     }
   });

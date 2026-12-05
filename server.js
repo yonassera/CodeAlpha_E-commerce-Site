@@ -632,14 +632,29 @@ app.post("/api/upload-product", upload.single("image"), async (req, res) => {
     const imageUrl = uploadResult.secure_url;
     const { title, category, description, price, stock } = req.body;
 
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS items (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(150) NOT NULL,
+        category VARCHAR(50),
+        description TEXT,
+        price DECIMAL(10, 2) NOT NULL,
+        stock INT DEFAULT 0,
+        img VARCHAR(500)
+      )
+    `);
+
     await db.execute(
       "INSERT INTO items (title, category, description, price, stock, img) VALUES (?, ?, ?, ?, ?, ?)",
-      [title, category, description, price, stock, imageUrl]
+      [title, category, description, Number(price), Number(stock), imageUrl]
     );
     res.json({ success: true, imageUrl });
   } catch (error) {
     console.error("Upload product error:", error);
-    res.json({ success: false, message: "Failed to upload product" });
+    res.json({
+      success: false,
+      message: error.sqlMessage || error.message || "Failed to upload product",
+    });
   }
 });
 
@@ -729,19 +744,22 @@ app.post("/api/edit-item/:id", upload.single("image"), async (req, res) => {
       const imageUrl = uploadResult.secure_url;
       await db.execute(
         "UPDATE items SET title = ?, category = ?, description = ?, price = ?, stock = ?, img = ? WHERE id = ?",
-        [title, category, description, price, stock, imageUrl, id]
+        [title, category, description, Number(price), Number(stock), imageUrl, id]
       );
     } else {
       await db.execute(
         "UPDATE items SET title = ?, category = ?, description = ?, price = ?, stock = ? WHERE id = ?",
-        [title, category, description, price, stock, id]
+        [title, category, description, Number(price), Number(stock), id]
       );
     }
 
     res.json({ success: true });
   } catch (error) {
     console.error("Edit item error:", error);
-    res.json({ success: false });
+    res.json({
+      success: false,
+      message: error.sqlMessage || error.message || "Failed to update product",
+    });
   }
 });
 
