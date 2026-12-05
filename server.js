@@ -83,6 +83,17 @@ async function ensureDemoAccounts() {
 
   demoSeedPromise = (async () => {
     try {
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS users (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          fullname VARCHAR(100) NOT NULL,
+          email VARCHAR(100) NOT NULL UNIQUE,
+          password VARCHAR(255) NOT NULL,
+          role VARCHAR(20) DEFAULT 'customer',
+          isSuspended BOOLEAN DEFAULT FALSE
+        )
+      `);
+
       const emails = DEMO_ACCOUNTS.map((a) => a.email);
       const [existing] = await db.execute(
         "SELECT email FROM users WHERE email IN (?, ?)",

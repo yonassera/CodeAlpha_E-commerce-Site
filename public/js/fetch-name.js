@@ -17,6 +17,8 @@ async function safeJson(response) {
 }
 
 async function fetchName() {
+  if (!profileBtn) return;
+
   try {
     const response = await fetch("/get-user-info", {
       method: "GET",
@@ -25,7 +27,9 @@ async function fetchName() {
     const result = await safeJson(response);
 
     if (result.success) {
-      profileName.textContent = result.uname;
+      if (profileName) {
+        profileName.textContent = result.uname;
+      }
       uname = result.uname;
 
       if (adminBoardBtn && result.role === "admin") {
@@ -33,10 +37,13 @@ async function fetchName() {
       }
 
       profileBtn.addEventListener("click", (e) => {
-        profilePopup.classList.toggle("active");
+        if (profilePopup) {
+          profilePopup.classList.toggle("active");
+        }
 
         window.addEventListener("click", (e) => {
           if (
+            profilePopup &&
             !e.target.matches(".logout-btn, .profile-btn, .avatar, .profile-txt")
           ) {
             profilePopup.classList.remove("active");
@@ -44,16 +51,18 @@ async function fetchName() {
         });
       });
 
-      logoutBtn.addEventListener("click", async (e) => {
-        const response = await fetch("/logout", {
-          method: "GET",
-        });
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", async (e) => {
+          const response = await fetch("/logout", {
+            method: "GET",
+          });
 
-        const result = await safeJson(response);
-        if (result.success) {
-          window.location.href = "/";
-        }
-      });
+          const result = await safeJson(response);
+          if (result.success) {
+            window.location.href = "/";
+          }
+        });
+      }
     } else {
       profileBtn.addEventListener("click", (e) => {
         window.location.href = "/login";
