@@ -16,14 +16,6 @@ The application allows customers to browse products, manage a shopping cart, cre
 
 ![Home](screenshots/product-listings.png)
 
-### Product Page
-
-![Home](screenshots/product-page.png)
-
-### Carts
-
-![Home](screenshots/carts.png)
-
 ### Admin - Products
 
 ![Home](screenshots/admin-products.png)
@@ -88,85 +80,6 @@ The application allows customers to browse products, manage a shopping cart, cre
 * Express Session
 * bcrypt
 * dotenv
-
----
-
-## 🚀 Installation
-
-Clone the repository.
-
-```bash
-git clone https://github.com/yonassera/Alpha-E-commerce-Site.git
-```
-
-Move into the project folder.
-
-```bash
-cd Alpha-E-commerce-Site
-```
-
-Install dependencies (NodeJs Must be installed first).
-
-```bash
-npm install
-```
-
-Create a `.env` file.
-
-```env
-PORT=4000
-SESSION_SECRET=%%$@hbjbbjkbkv@bjKJBJK
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=123456
-DB_NAME=alpha_ecommerce_database
-```
-
-## Database Setup
-
-After running the database server, import the database schema and sample data.
-
-### Option 1: Using the MySQL Command Line
-
-Run the following commands:
-
-```bash
-mysql -u root -p < database/alpha_ecommerce_database.sql
-mysql -u root -p < database/data.sql
-```
-
-The first command creates the database and all required tables. The second command imports the sample data.
-
-### Option 2: Using MySQL Workbench
-
-1. Open MySQL Workbench.
-2. Connect to your MySQL server.
-3. Open `database/alpha_ecommerce_database.sql`.
-4. Click the **Execute** button (⚡).
-5. Open `database/data.sql`.
-6. Click the **Execute** button (⚡) again.
-7. The database, tables, and sample data will be imported.
-
-Start the server.
-
-```bash
-npm run start
-```
-
-Create Admin Account
-
-```bash
-node scripts/createAdmin.js
-```
-Email: admin@gmail.com
-Password: 123456
-
-Open your browser.
-
-```
-http://localhost:4000
-```
-
 
 ---
 
