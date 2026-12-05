@@ -19,6 +19,7 @@ function buildDbConfig() {
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
+      connectTimeout: 5000,
     };
   }
 
@@ -32,9 +33,13 @@ function buildDbConfig() {
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
+    connectTimeout: 5000,
   };
 }
 
 export const dbConfig = buildDbConfig();
 export const pool = mysql.createPool(dbConfig);
+pool.on("error", (err) => {
+  console.error("MySQL pool error:", err.code || err.message);
+});
 export const db = pool.promise();

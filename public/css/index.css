@@ -58,6 +58,24 @@ header {
     gap: 20px;
 }
 
+.admin-board-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background-color: white;
+    color: var(--theme-color);
+    text-decoration: none;
+    font-family: sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: transform 0.15s ease;
+}
+
+.admin-board-btn:hover {
+    transform: scale(0.97);
+}
+
 #cart, #profile {
     display: flex;
     align-items: center;

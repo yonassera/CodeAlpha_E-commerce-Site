@@ -8,6 +8,18 @@ const cartPopup = document.querySelector(".cart-popup");
 
 let popupTimer;
 
+async function parseJsonResponse(response) {
+  const contentType = response.headers.get("content-type") || "";
+  if (!response.ok || !contentType.includes("application/json")) {
+    return { success: false };
+  }
+  try {
+    return await response.json();
+  } catch {
+    return { success: false };
+  }
+}
+
 exploreBtn.addEventListener("click", () => {
   categorySection.scrollIntoView({ behavior: "smooth" });
 });
@@ -22,7 +34,7 @@ itemContainer.addEventListener("click", async (e) => {
     const response = await fetch(`/api/add-to-cart/${itemId}`, {
       method: "POST",
     });
-    const result = await response.json();
+    const result = await parseJsonResponse(response);
 
     if (result.success) {
       cartPopup.style.display = "flex";
@@ -61,7 +73,7 @@ async function fetchAllItems() {
   const response = await fetch("/api/list-all-items", {
     method: "GET",
   });
-  const result = await response.json();
+  const result = await parseJsonResponse(response);
 
   if (result.success) {
     displayItems(result.data);
@@ -80,7 +92,7 @@ category.addEventListener("click", async (e) => {
     const response = await fetch(`/api/list-by-category/${encodeURIComponent(cat)}`, {
       method: "GET",
     });
-    const result = await response.json();
+    const result = await parseJsonResponse(response);
     if (result.success) {
       displayItems(result.data);
     }
@@ -104,7 +116,7 @@ searchBox.addEventListener("input", async (e) => {
   const response = await fetch(`/api/search-item/${encodeURIComponent(value)}`, {
     method: "GET",
   });
-  const result = await response.json();
+  const result = await parseJsonResponse(response);
 
   if (result.success) {
     displayItems(result.data);

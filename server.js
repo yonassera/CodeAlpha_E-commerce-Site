@@ -24,12 +24,16 @@ const MySQLStore = MySQLStoreFactory(session);
 const sessionStore = new MySQLStore(
   {
     createDatabaseTable: true,
-    clearExpired: true,
+    clearExpired: !process.env.VERCEL,
     checkExpirationInterval: 900000,
     expiration: 1000 * 60 * 60 * 24 * 7,
   },
   pool
 );
+
+sessionStore.on("error", (err) => {
+  console.error("Session store error:", err.code || err.message);
+});
 
 app.use(
   session({
@@ -694,6 +698,12 @@ app.post("/api/delete-item/:id", async (req, res) => {
   } catch (error) {
     res.json({ success: false });
   }
+});
+
+app.use((err, req, res, next) => {
+  console.error("Unhandled server error:", err);
+  if (res.headersSent) return next(err);
+  res.status(500).json({ success: false, message: "Internal server error" });
 });
 
 if (!process.env.VERCEL) {
