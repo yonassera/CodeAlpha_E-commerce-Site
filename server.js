@@ -696,6 +696,27 @@ app.get("/api/search-item/:value", async (req, res) => {
 app.get("/api/get-product-stat", async (req, res) => {
   if (req.session.uid && req.session.role === "admin") {
     try {
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS items (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          title VARCHAR(150) NOT NULL,
+          category VARCHAR(50),
+          description TEXT,
+          price DECIMAL(10, 2) NOT NULL,
+          stock INT DEFAULT 0,
+          img VARCHAR(500)
+        )
+      `);
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS orders (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          user_id INT,
+          total_price DECIMAL(10, 2) NOT NULL,
+          order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+      `);
+
       const [productResult] = await db.execute(
         "SELECT COUNT(*) AS count FROM items"
       );
@@ -705,11 +726,12 @@ app.get("/api/get-product-stat", async (req, res) => {
       res.json({
         success: true,
         stat: {
-          totalProduct: productResult[0].count,
+          totalProduct: Number(productResult[0].count),
           totalSales: Number(salesResult[0].total),
         },
       });
     } catch (error) {
+      console.error("Get product stat error:", error);
       res.json({ success: false });
     }
   } else {
