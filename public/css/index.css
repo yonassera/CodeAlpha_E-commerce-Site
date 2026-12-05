@@ -252,8 +252,7 @@ footer {
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: 30px;
-    width: 90%;
-    margin-left: 5%;
+    width: 100%;
 }
 
 .item {
