@@ -66,6 +66,53 @@ function saveSession(req) {
   });
 }
 
+const DEMO_ACCOUNTS = [
+  { fullname: "Alpha Admin", email: "admin@gmail.com", role: "admin" },
+  { fullname: "Demo User", email: "user@gmail.com", role: "customer" },
+];
+
+let demoAccountsSeeded = false;
+let demoSeedPromise = null;
+
+/**
+ * Registers the demo admin and demo customer once if they are not yet in `users`.
+ */
+async function ensureDemoAccounts() {
+  if (demoAccountsSeeded) return;
+  if (demoSeedPromise) return demoSeedPromise;
+
+  demoSeedPromise = (async () => {
+    try {
+      const emails = DEMO_ACCOUNTS.map((a) => a.email);
+      const [existing] = await db.execute(
+        "SELECT email FROM users WHERE email IN (?, ?)",
+        emails
+      );
+      const existingEmails = new Set(existing.map((row) => row.email));
+      const missing = DEMO_ACCOUNTS.filter((a) => !existingEmails.has(a.email));
+
+      if (missing.length > 0) {
+        const hashedPassword = await bcrypt.hash("123456", 10);
+        for (const account of missing) {
+          await db.execute(
+            "INSERT IGNORE INTO users (fullname, email, password, role, isSuspended) VALUES (?, ?, ?, ?, FALSE)",
+            [account.fullname, account.email, hashedPassword, account.role]
+          );
+        }
+      }
+
+      demoAccountsSeeded = true;
+    } catch (err) {
+      console.error("Demo account seed error:", err.code || err.message);
+      demoSeedPromise = null;
+    }
+  })();
+
+  return demoSeedPromise;
+}
+
+ensureDemoAccounts();
+
 // Routes to serve pages
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
@@ -143,6 +190,7 @@ app.post("/api/register-user", upload.none(), async (req, res) => {
 
 app.post("/api/login", upload.none(), async (req, res) => {
   try {
+    await ensureDemoAccounts();
     const { email, password } = req.body;
     const [result] = await db.execute(
       "SELECT * FROM users WHERE email = ? LIMIT 1",
